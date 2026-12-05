@@ -569,7 +569,7 @@ td .cust{font-weight:600} td .seg{font-size:11.5px;color:var(--faint);margin-top
         <path d="M19 24l11-13h6L25 24l11 13h-6z" fill="#fff"/>
       </svg>
       <span>Kris Fuel Ops</span>
-      <span class="v">v2.8</span>
+      <span class="v">v2.9</span>
     </div>
     <div class="spacer"></div>
     <div class="tabs" role="tablist" aria-label="View">
@@ -1350,7 +1350,7 @@ function openDeliver(id){
   document.getElementById("sheet-root").innerHTML='<div class="overlay"><div class="sheet">'+
     '<div class="sh-top"><h3>Generate delivery ticket</h3><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>'+
     '<div class="sh-sub">Bulk Depot Fuel Delivery Slip · No. '+SLIP+'</div>'+
-    '<div class="review" style="margin-bottom:14px"><div class="kv"><span class="k">Date</span><span class="vv">Today</span></div><div class="kv"><span class="k">Client</span><span class="vv">'+esc(o.customer)+'</span></div><div class="kv"><span class="k">Truck</span><span class="vv">'+esc(d.vehicle)+'</span></div><div class="kv"><span class="k">Product</span><span class="vv">'+PROD[o.prod]+'</span></div></div>'+
+    '<div class="review" style="margin-bottom:14px"><div class="kv"><span class="k">Date</span><span class="vv">Today</span></div><div class="kv"><span class="k">Client</span><span class="vv">'+esc(o.customer)+'</span></div><div class="kv"><span class="k">Truck</span><span class="vv">'+esc(d.vehicle)+'</span></div><div class="kv"><span class="k">Delivered by</span><span class="vv">'+esc(d.name)+'</span></div><div class="kv"><span class="k">Product</span><span class="vv">'+PROD[o.prod]+'</span></div></div>'+
     '<div class="flabel">Litres delivered (metered)</div><input id="dl" class="dl-input" type="number" value="'+o.litres+'" step="10" style="margin-bottom:14px">'+
     '<div class="field"><label>Received by (name)</label><input id="rcv" type="text" placeholder="Name of person receiving fuel"></div>'+
     '<div class="field"><label>Delivery note</label><select id="dnote">'+notes.map(function(n){return '<option>'+esc(n)+'</option>';}).join("")+'</select></div>'+
@@ -1358,7 +1358,7 @@ function openDeliver(id){
     '<div class="flabel" style="margin-top:14px">Receiver signature</div><div class="sig"><canvas id="sig" width="800" height="240"></canvas><div class="ph" id="sigph">Sign here</div></div><div class="sig-act"><span class="muted sm">Signed on glass</span><button class="link" data-act="clear-sig">Clear</button></div>'+
     '<div class="flabel" style="margin-top:15px">Delivery photo</div><div id="photo-slot"><button class="photo" data-act="add-photo">'+ic("camera")+'Capture photo of meter / drop</button></div>'+
     '<button class="btn block" data-act="complete-delivery" style="margin-top:17px">'+ic("check")+'Save & generate ticket</button>'+
-    '<p class="hint" style="text-align:center;margin:9px 0 0">Timestamped & geotagged · emailed to client as PDF</p>'+
+    '<p class="hint" style="text-align:center;margin:9px 0 0">Timestamped & geotagged · emailed to client as PDF · call or text 652 6974</p>'+
   '</div></div>';
   initSig();
 }
