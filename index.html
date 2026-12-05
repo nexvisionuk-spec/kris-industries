@@ -569,7 +569,7 @@ td .cust{font-weight:600} td .seg{font-size:11.5px;color:var(--faint);margin-top
         <path d="M19 24l11-13h6L25 24l11 13h-6z" fill="#fff"/>
       </svg>
       <span>Kris Fuel Ops</span>
-      <span class="v">v2.7</span>
+      <span class="v">v2.8</span>
     </div>
     <div class="spacer"></div>
     <div class="tabs" role="tablist" aria-label="View">
@@ -1075,6 +1075,23 @@ function panelStock(){
     '<div class="block"><div class="bh"><h3>'+ic("truck")+'Fuel on trucks</h3><button class="btn sm" data-act="open-transfer">'+ic("repeat")+'Transfer</button></div><div class="bd flush"><div class="tw"><table><thead><tr><th>Truck</th><th class="num">ULSD</th><th class="num">LSD</th><th class="num">Gas</th><th class="num">Total (L)</th><th class="num">Capacity</th></tr></thead><tbody>'+truckRows+totRow+'</tbody></table></div></div></div>'+
     '<div class="callout" style="margin:0"><div class="h">'+ic("alert")+'Reorder point</div><p>LSD depot tank is below the 40% threshold. In the full build this triggers an automatic reorder draft to your supplier.</p></div>';
 }
+function openLoad(){
+  var terminals=["GuyOil Terminal — Providence","Rubis Terminal — Georgetown","Sol Terminal — Georgetown","Fuel terminal — New Amsterdam"];
+  var me=TRUCKS.findIndex(function(t){return t.driver===DRIVER_ME;});if(me<0)me=0;
+  var truckOpts=TRUCKS.map(function(t,i){return '<option value="'+i+'"'+(i===me?' selected':'')+'>'+esc(t.plate)+'</option>';}).join("");
+  sheetState={load:true,photo:false};
+  document.getElementById("sheet-root").innerHTML='<div class="overlay"><div class="sheet">'+
+    '<div class="sh-top"><h3>Log terminal load</h3><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>'+
+    '<div class="sh-sub">Record fuel loaded at the terminal — the office can review and adjust it</div>'+
+    '<div class="field"><label>Terminal loaded at</label><select id="ld-term">'+terminals.map(function(t){return '<option>'+esc(t)+'</option>';}).join("")+'</select></div>'+
+    '<div class="field"><label>Truck #</label><select id="ld-truck">'+truckOpts+'</select></div>'+
+    '<div class="field"><label>Fuel type</label><select id="ld-prod"><option value="ulsd">Ultra Low Sulphur Diesel</option><option value="lsd">Low Sulphur Diesel</option><option value="gas">Gasoline</option><option value="kero">Kerosene</option></select></div>'+
+    '<div class="field"><label>Amount loaded (litres)</label><input id="ld-litres" type="number" value="10000" step="100"></div>'+
+    '<div class="flabel" style="margin-top:4px">Loading slip from terminal</div><div id="ld-photo-slot"><button class="photo" data-act="load-photo">'+ic("camera")+'Capture photo of loading slip</button></div>'+
+    '<button class="btn block" data-act="save-load" style="margin-top:16px">'+ic("check")+'Submit load</button>'+
+    '<p class="hint" style="text-align:center;margin:9px 0 0">Sent to the office · admin can edit any detail</p>'+
+  '</div></div>';
+}
 function openTransfer(){
   var opts=TRUCKS.map(function(t,i){return '<option value="'+i+'">'+esc(t.plate)+(t.driver?" — "+esc(driverName(t.driver)):"")+'</option>';}).join("");
   document.getElementById("sheet-root").innerHTML='<div class="overlay"><div class="sheet">'+
@@ -1126,7 +1143,7 @@ function driverJobs(){
       '<div class="addr">'+ic("pin")+'<span>'+esc(o.addr)+'</span></div>'+
       '<div class="jf"><button class="btn ghost sm" data-act="decline-job" data-id="'+o.id+'">Pass</button><button class="btn sm" data-act="accept-job" data-id="'+o.id+'">'+ic("check")+'Accept order</button></div></div>';
   }).join("")):"";
-  return stats+pretrip+availCards+'<div class="group-lbl">Today’s stops</div>'+cards+(done.length?'<button class="link" data-act="dtab" data-tab="history" style="align-self:center;padding:6px">View '+done.length+' completed →</button>':'');
+  return stats+pretrip+'<button class="btn ghost sm" data-act="open-load" style="width:100%;margin:0 0 11px">'+ic("truck")+'Log a terminal load</button>'+availCards+'<div class="group-lbl">Today’s stops</div>'+cards+(done.length?'<button class="link" data-act="dtab" data-tab="history" style="align-self:center;padding:6px">View '+done.length+' completed →</button>':'');
 }
 function driverRoute(){
   var jobs=orders.filter(function(o){return o.driver===DRIVER_ME&&o.status!=="delivered"&&(o.today||o.status==="scheduled");});
@@ -1784,6 +1801,9 @@ document.addEventListener("click",function(e){
   else if(act==="open-trip")openTrip(el.dataset.id);
   else if(act==="open-new-order")openNewOrder();
   else if(act==="open-transfer")openTransfer();
+  else if(act==="open-load")openLoad();
+  else if(act==="load-photo"){var lps=document.getElementById("ld-photo-slot");if(lps)lps.innerHTML='<div class="photo" style="color:var(--ok);border-color:var(--ok);border-style:solid">'+ic("check")+'Loading slip attached</div>';if(sheetState)sheetState.photo=true;}
+  else if(act==="save-load"){var ldi=parseInt(document.getElementById("ld-truck").value,10);var tp2=document.getElementById("ld-prod").value;var ll=parseInt(document.getElementById("ld-litres").value,10)||0;var term=document.getElementById("ld-term").value;if(ll<=0){toast("Enter litres");return;}if(TRUCKS[ldi]){TRUCKS[ldi][tp2]=(TRUCKS[ldi][tp2]||0)+ll;logEvent("Terminal load — "+fmt(ll)+" L "+PSHORT[tp2]+" onto "+TRUCKS[ldi].plate+" at "+term);}closeSheet();renderDriver();toast(fmt(ll)+" L "+PSHORT[tp2]+" load submitted");}
   else if(act==="save-prices"){Object.keys(PROD).forEach(function(k){var el2=document.getElementById("pp-"+k);if(!el2)return;var pv=parseInt(el2.value,10);if(pv>0)PRICE[k]=pv;});renderOwner();toast("Prices saved — live in the customer app");}
   else if(act==="do-transfer"){var fi=parseInt(document.getElementById("tr-from").value,10);var ti=parseInt(document.getElementById("tr-to").value,10);var tp=document.getElementById("tr-prod").value;var tl=parseInt(document.getElementById("tr-litres").value,10)||0;if(fi===ti){toast("Pick two different trucks");return;}if(tl<=0){toast("Enter litres");return;}if(TRUCKS[fi][tp]<tl){toast("Not enough "+PSHORT[tp]+" on "+TRUCKS[fi].plate);return;}TRUCKS[fi][tp]-=tl;TRUCKS[ti][tp]+=tl;logEvent(fmt(tl)+" L "+PSHORT[tp]+" moved "+TRUCKS[fi].plate+" → "+TRUCKS[ti].plate);closeSheet();renderOwner();toast("Transferred "+fmt(tl)+" L "+PSHORT[tp]);}
   else if(act==="export"){toast("Exporting to "+(el.dataset.fmt||"file")+"…");}
