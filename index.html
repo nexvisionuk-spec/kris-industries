@@ -569,7 +569,7 @@ td .cust{font-weight:600} td .seg{font-size:11.5px;color:var(--faint);margin-top
         <path d="M19 24l11-13h6L25 24l11 13h-6z" fill="#fff"/>
       </svg>
       <span>Kris Fuel Ops</span>
-      <span class="v">v2.6</span>
+      <span class="v">v2.7</span>
     </div>
     <div class="spacer"></div>
     <div class="tabs" role="tablist" aria-label="View">
@@ -653,11 +653,11 @@ var DRIVERS=[
   {id:"mark", name:"Mark Austin",  vehicle:"Truck GAE 8742"}
 ];
 var TRUCKS=[
-  {plate:"GAH 1625",driver:"rohan",ulsd:6200,lsd:0,gas:0},
-  {plate:"GAD 891", driver:"devi", ulsd:4800,lsd:3000,gas:0},
-  {plate:"GAE 8742",driver:"mark", ulsd:0,lsd:2500,gas:1800},
-  {plate:"GAF 4410",driver:null,   ulsd:5000,lsd:0,gas:0},
-  {plate:"GBB 2207",driver:null,   ulsd:0,lsd:0,gas:0}
+  {plate:"GAH 1625",driver:"rohan",cap:20000,ulsd:6200,lsd:0,gas:0},
+  {plate:"GAL 9583",driver:"mark", cap:20000,ulsd:0,lsd:2500,gas:1800},
+  {plate:"GAD 891", driver:"devi", cap:13000,ulsd:4800,lsd:3000,gas:0},
+  {plate:"GAE 8742",driver:null,   cap:13000,ulsd:5000,lsd:0,gas:0},
+  {plate:"GAJ 3867",driver:null,   cap:6000, ulsd:0,lsd:0,gas:0}
 ];
 var CUSTOMERS=[
   {name:"A.C.S. Guyana",region:"Region 6",segment:"Construction / aggregate",terms:"14-day",limit:8000000},
@@ -874,7 +874,7 @@ function panelOverview(){
   var profitToday=deliveredToday.reduce(function(a,o){return a+(o.deliveredLitres||o.litres)*((PRICE[o.prod]||0)-(COST[o.prod]||0));},0);
   var eod='<div class="block"><div class="bh"><h3>'+ic("chart")+'End of day</h3><span class="meta">so far today</span></div><div class="bd">'+
     '<div class="kv"><span class="k">Litres delivered</span><span class="vv">'+fmt(litresToday)+' L</span></div>'+
-    '<div class="kv"><span class="k">Collected (cash / MMG)</span><span class="vv">'+gyd(paidToday)+'</span></div>'+
+    '<div class="kv"><span class="k">Collected (cash / card)</span><span class="vv">'+gyd(paidToday)+'</span></div>'+
     '<div class="kv"><span class="k">On credit</span><span class="vv">'+gyd(creditToday)+'</span></div>'+
     '<div class="kv"><span class="k" style="font-weight:700">Est. profit today</span><span class="vv" style="font-weight:700;color:var(--ok)">'+gyd(profitToday)+'</span></div>'+
   '</div></div>';
@@ -990,8 +990,8 @@ function panelSettings(){
     '<div class="block"><div class="bh"><h3>'+ic("user")+'Company</h3></div><div class="bd">'+
       '<div class="kv"><span class="k">Name</span><span class="vv">Kris Industries</span></div>'+
       '<div class="kv"><span class="k">Address</span><span class="vv" style="max-width:60%">Line Path, Corriverton, Berbice</span></div>'+
-      '<div class="kv"><span class="k">Phone</span><span class="vv">602-6974</span></div>'+
-      '<div class="kv"><span class="k">Email</span><span class="vv">kbalram40@gmail.com</span></div>'+
+      '<div class="kv"><span class="k">Phone</span><span class="vv">712 6559</span></div>'+
+      '<div class="kv"><span class="k">Email</span><span class="vv">krisindustries01@gmail.com</span></div>'+
       '<div class="kv"><span class="k">GEA licence</span><span class="vv">Import & Wholesale</span></div>'+
       '<div class="kv"><span class="k">Depot</span><span class="vv">Corriverton (Region 6)</span></div>'+
       '<div class="kv"><span class="k">Products</span><span class="vv">ULSD · LSD · Gasoline · Kerosene</span></div>'+
@@ -1066,13 +1066,13 @@ function panelStock(){
   }).join("");
   var tU=0,tL=0,tG=0;
   var truckRows=TRUCKS.map(function(t){var tot=t.ulsd+t.lsd+t.gas;tU+=t.ulsd;tL+=t.lsd;tG+=t.gas;
-    return '<tr><td><span class="cust">'+esc(t.plate)+'</span><div class="seg">'+(t.driver?esc(driverName(t.driver)):"Unassigned")+'</div></td><td class="num">'+fmt(t.ulsd)+'</td><td class="num">'+fmt(t.lsd)+'</td><td class="num">'+fmt(t.gas)+'</td><td class="num">'+fmt(tot)+'</td></tr>';
+    return '<tr><td><span class="cust">'+esc(t.plate)+'</span><div class="seg">'+(t.driver?esc(driverName(t.driver)):"Unassigned")+'</div></td><td class="num">'+fmt(t.ulsd)+'</td><td class="num">'+fmt(t.lsd)+'</td><td class="num">'+fmt(t.gas)+'</td><td class="num">'+fmt(tot)+'</td><td class="num">'+fmt(t.cap||0)+'</td></tr>';
   }).join("");
   var grand=tU+tL+tG;
-  var totRow='<tr><td style="font-weight:700">All trucks</td><td class="num" style="font-weight:700">'+fmt(tU)+'</td><td class="num" style="font-weight:700">'+fmt(tL)+'</td><td class="num" style="font-weight:700">'+fmt(tG)+'</td><td class="num" style="font-weight:700">'+fmt(grand)+'</td></tr>';
+  var totRow='<tr><td style="font-weight:700">All trucks</td><td class="num" style="font-weight:700">'+fmt(tU)+'</td><td class="num" style="font-weight:700">'+fmt(tL)+'</td><td class="num" style="font-weight:700">'+fmt(tG)+'</td><td class="num" style="font-weight:700">'+fmt(grand)+'</td><td class="num" style="font-weight:700">'+fmt(TRUCKS.reduce(function(a,t){return a+(t.cap||0);},0))+'</td></tr>';
   return '<div class="panel-h"><h2>Stock & tanks</h2><span class="meta">Corriverton depot</span></div>'+
     '<div class="block"><div class="bh"><h3>'+ic("drop")+'Depot tanks</h3></div><div class="bd flush">'+tanks+'</div></div>'+
-    '<div class="block"><div class="bh"><h3>'+ic("truck")+'Fuel on trucks</h3><button class="btn sm" data-act="open-transfer">'+ic("repeat")+'Transfer</button></div><div class="bd flush"><div class="tw"><table><thead><tr><th>Truck</th><th class="num">ULSD</th><th class="num">LSD</th><th class="num">Gas</th><th class="num">Total (L)</th></tr></thead><tbody>'+truckRows+totRow+'</tbody></table></div></div></div>'+
+    '<div class="block"><div class="bh"><h3>'+ic("truck")+'Fuel on trucks</h3><button class="btn sm" data-act="open-transfer">'+ic("repeat")+'Transfer</button></div><div class="bd flush"><div class="tw"><table><thead><tr><th>Truck</th><th class="num">ULSD</th><th class="num">LSD</th><th class="num">Gas</th><th class="num">Total (L)</th><th class="num">Capacity</th></tr></thead><tbody>'+truckRows+totRow+'</tbody></table></div></div></div>'+
     '<div class="callout" style="margin:0"><div class="h">'+ic("alert")+'Reorder point</div><p>LSD depot tank is below the 40% threshold. In the full build this triggers an automatic reorder draft to your supplier.</p></div>';
 }
 function openTransfer(){
@@ -1206,14 +1206,14 @@ function custOrder(){
   var hero=last?'<button class="btn block hero" data-act="reorder" data-id="'+last.id+'">'+ic("repeat")+'Order again — '+PSHORT[last.prod]+' '+fmt(last.litres)+' L</button>':"";
   return hero+custTankCard()+'<div class="block"><div class="bd">'+
     '<div class="field"><label>Product</label><div class="seg">'+segBtn("ulsd")+segBtn("lsd")+segBtn("gas")+segBtn("kero")+'</div></div>'+
-    '<div class="field"><label for="litres">Quantity (litres)</label><input id="litres" type="number" min="500" step="500" value="'+cDraft.litres+'"><span class="hint">Price: '+gyd(PRICE[cDraft.prod])+' / L · bulk discount over 5,000 L</span></div>'+
+    '<div class="field"><label for="litres">Quantity (litres)</label><input id="litres" type="number" min="1000" step="500" value="'+cDraft.litres+'"><span class="hint">Price: '+gyd(PRICE[cDraft.prod])+' / L · minimum order 1,000 L · bulk discount over 5,000 L</span></div>'+
     '<div class="field"><label for="csite">Deliver to</label><select id="csite">'+siteOpts+'</select></div>'+
     '<div class="field"><label>When</label><div class="datebtns"><button data-act="cwhen" data-when="asap" aria-pressed="'+(cDraft.when==="asap")+'">ASAP</button><button data-act="cwhen" data-when="scheduled" aria-pressed="'+(cDraft.when==="scheduled")+'">Schedule</button></div>'+(cDraft.when==="scheduled"?'<input type="date" style="margin-top:8px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:var(--r-sm);padding:9px 10px;font-family:inherit;font-size:14px;width:100%">':'')+'</div>'+
     '<div class="toggle"><div><div style="font-weight:600;font-size:13px">Recurring order</div><div class="faint sm">Repeat every week</div></div><button class="sw" data-act="crecur" aria-pressed="'+(cDraft.recurring)+'" aria-label="Recurring"></button></div>'+
     '<div class="total"><span class="l">Estimated total</span><span class="v">'+gyd(qVal)+'</span></div>'+
     '<div id="savings" class="savings"'+(rate>0?'':' style="display:none"')+'>'+(rate>0?ic("tag")+'Bulk −'+Math.round(rate*100)+'% · you save '+gyd(gross-qVal):'')+'</div>'+
     '<button class="btn block" data-act="place-order" style="margin-top:11px">'+ic("send")+'Place order</button>'+
-    '<p class="hint" style="text-align:center;margin:9px 0 0">Pay on account (14-day terms) · MMG enabled</p>'+
+    '<p class="hint" style="text-align:center;margin:9px 0 0">Pay on account (14-day terms) · cash or card in person</p>'+
   '</div></div>';
 }
 function custOrders(){
@@ -1245,7 +1245,7 @@ function custInvoices(){
     return '<div class="mrow"><div><div class="mi">'+o.id+' · '+gyd(value(o))+'</div><div class="ms">'+PSHORT[o.prod]+' · '+fmt(o.deliveredLitres||o.litres)+' L · '+(o.proof?esc(o.proof.time):"")+'</div></div>'+right+'</div>';
   }).join("");
   return '<div class="dstats" style="margin-bottom:13px"><div class="d"><div class="v" style="color:var(--crit)">'+fmt(owed)+'</div><div class="l">DUE (GYD)</div></div><div class="d"><div class="v" style="color:var(--ok)">'+fmt(paid)+'</div><div class="l">PAID (GYD)</div></div></div>'+
-    (owed>0?'<button class="btn block" data-act="pay-all" style="margin-bottom:13px">'+ic("cash")+'Pay all due via MMG — '+gyd(owed)+'</button>':'')+
+    (owed>0?'<button class="btn block" data-act="pay-all" style="margin-bottom:13px">'+ic("cash")+'Settle account (cash / card in person) — '+gyd(owed)+'</button>':'')+
     '<div class="block"><div class="bh"><h3>'+ic("file")+'Account statement · November</h3></div><div class="bd">'+
       '<div class="kv"><span class="k">Deliveries</span><span class="vv">'+inv.length+'</span></div>'+
       '<div class="kv"><span class="k">Volume delivered</span><span class="vv">'+fmt(vol)+' L</span></div>'+
@@ -1741,7 +1741,7 @@ function syncQueued(){var n=state.queued;state.queued=0;orders.forEach(function(
 function setOnline(on,manual){on=!!on;if(state.online===on&&!manual)return;state.online=on;if(on){var n=syncQueued();render();toast(n>0?("Back online — "+n+" saved change(s) synced to the cloud"):"Back online");}else{render();toast("Offline — your work saves on this phone & syncs when the network returns");}}
 function openHelp(){document.getElementById("sheet-root").innerHTML='<div class="overlay"><div class="sheet"><div class="sh-top"><h3>Help &amp; support</h3><button class="x" data-act="close-sheet" aria-label="Close">×</button></div>'+
   '<p class="muted sm" style="margin:0 0 14px">We’re here if you need anything. Reach Kris Industries directly:</p>'+
-  '<button class="btn block" data-act="contact" data-kind="call" data-name="Kris Industries">'+ic("phone")+'Call Kris Industries · 602-6974</button>'+
+  '<button class="btn block" data-act="contact" data-kind="call" data-name="Kris Industries">'+ic("phone")+'Call Kris Industries · 712 6559</button>'+
   '<button class="btn block wa" data-act="contact" data-kind="wa" data-name="Kris Industries" style="margin-top:10px">'+ic("chat")+'Chat on WhatsApp</button>'+
   '<button class="btn ghost block" data-act="close-sheet" style="margin-top:10px">Close</button>'+
 '</div></div>';}
@@ -1792,7 +1792,7 @@ document.addEventListener("click",function(e){
   else if(act==="submit-credit"){closeSheet();var cu=CUSTOMERS.find(function(x){return x.name===CUSTOMER_ME;});if(cu)cu.creditStatus="submitted";var cid="CR-"+(appSeq++);applications.unshift({id:cid,customer:CUSTOMER_ME,date:"Today",status:"review",docs:Object.keys(creditUploaded).length||5});logEvent(CUSTOMER_ME+" submitted a credit-line application ("+cid+")");renderCustomer();toast("Application submitted for review");}
   else if(act==="app-upload"){var ap=applications.find(function(x){return x.id===el.dataset.id;});if(ap){ap.status="sent";logEvent("Credit agreement sent to "+ap.customer+" ("+ap.id+")");renderOwner();toast("Agreement sent to "+ap.customer);}}
   else if(act==="app-open"){var ap2=applications.find(function(x){return x.id===el.dataset.id;});if(ap2){ap2.status="approved";var ac=CUSTOMERS.find(function(x){return x.name===ap2.customer;});if(ac)ac.creditStatus="active";logEvent("Credit line opened for "+ap2.customer+" ("+ap2.id+")");renderOwner();toast("Credit line opened for "+ap2.customer);}}
-  else if(act==="create-order"){var cu=document.getElementById("no-cust").value;var pr=document.getElementById("no-prod").value;var li=parseInt(document.getElementById("no-litres").value,10)||0;var ad=(document.getElementById("no-addr").value||"").trim()||"Corentyne (Region 6)";if(li<500){toast("Enter at least 500 L");return;}var nid="KI-"+(seq++);orders.unshift({id:nid,customer:cu,prod:pr,litres:li,status:"pending",driver:null,addr:ad,today:true,paid:false,eta:null,proof:null});logEvent(nid+" created by office for "+cu);state.ownerTab="dispatch";closeSheet();renderOwner();toast("Order "+nid+" created");}
+  else if(act==="create-order"){var cu=document.getElementById("no-cust").value;var pr=document.getElementById("no-prod").value;var li=parseInt(document.getElementById("no-litres").value,10)||0;var ad=(document.getElementById("no-addr").value||"").trim()||"Corentyne (Region 6)";if(li<1000){toast("Enter at least 1,000 L");return;}var nid="KI-"+(seq++);orders.unshift({id:nid,customer:cu,prod:pr,litres:li,status:"pending",driver:null,addr:ad,today:true,paid:false,eta:null,proof:null});logEvent(nid+" created by office for "+cu);state.ownerTab="dispatch";closeSheet();renderOwner();toast("Order "+nid+" created");}
   else if(act==="open-receipt")openReceipt(el.dataset.id);
   else if(act==="rate"){receiptRating=parseInt(el.dataset.n,10)||0;openReceipt(receiptId);}
   else if(act==="submit-rating"){if(receiptId){var rr=orders.find(function(x){return x.id===receiptId;});if(rr){rr.rating=receiptRating;logEvent("Customer rated "+rr.id+" "+receiptRating+"★");}closeSheet();renderCustomer();toast("Thanks for your feedback");}}
@@ -1801,9 +1801,9 @@ document.addEventListener("click",function(e){
   else if(act==="add-photo"){if(sheetState)sheetState.photo=true;document.getElementById("photo-slot").innerHTML='<div class="photo-ok">'+ic("check")+'<span>Photo captured</span><span class="muted sm" style="margin-left:auto;font-weight:500">meter_'+(sheetState?sheetState.id:'')+'.jpg</span></div>';}
   else if(act==="complete-delivery"){var dl=document.getElementById("dl");var litres=dl?parseInt(dl.value,10):0;var rcvEl=document.getElementById("rcv");var dnEl=document.getElementById("dnote");var wtEl=document.getElementById("wtest");var o3=orders.find(function(x){return x.id===sheetState.id;});if(o3){o3.status="delivered";o3.deliveredLitres=litres||o3.litres;o3.today=true;o3.slip=SLIP++;o3.proof={time:"Just now",sig:sheetState.hasSig,photo:sheetState.photo,receiver:(rcvEl&&rcvEl.value.trim())||"",note:(dnEl&&dnEl.value)||"",waterTest:wtEl?wtEl.checked:false};var tk=TRUCKS.find(function(x){return x.driver===o3.driver;});if(tk&&tk[o3.prod]!=null)tk[o3.prod]=Math.max(0,tk[o3.prod]-(o3.deliveredLitres||0));if(!state.online){o3.queued=true;state.queued++;}logEvent(o3.id+" delivered — ticket #"+o3.slip+" ("+fmt(o3.deliveredLitres)+" L)"+(state.online?"":" · queued offline"));custNotify(o3,"📄 Delivery complete — signed receipt sent to your WhatsApp");}closeSheet();renderDriver();toast(state.online?("Ticket #"+(o3?o3.slip:"")+" done · receipt sent on WhatsApp"):("Saved on phone — receipt sends when back online"));}
   else if(act==="cprod"){cDraft.prod=el.dataset.prod;renderCustomer();}
-  else if(act==="place-order"){var q=document.getElementById("litres");var l2=q?parseInt(q.value,10):cDraft.litres;if(!l2||l2<500){toast("Enter at least 500 L");return;}cDraft.litres=l2;var sel=document.getElementById("csite");if(sel)cDraft.site=parseInt(sel.value,10)||0;var site=CUST_SITES[cDraft.site]||CUST_SITES[0];var prod=cDraft.prod;var rate=bulkRate(l2);var net=Math.round(l2*PRICE[prod]*(1-rate));askConfirm("Confirm your order","<b>"+fmt(l2)+" L "+PSHORT[prod]+"</b> to "+esc(site.name)+"<br>Estimated <b>"+gyd(net)+"</b> · "+(cDraft.when==="scheduled"?"scheduled":"ASAP")+(cDraft.recurring?" · repeats weekly":""),"Place order",function(){placeCustomerOrder(prod,l2,site);});}
+  else if(act==="place-order"){var q=document.getElementById("litres");var l2=q?parseInt(q.value,10):cDraft.litres;if(!l2||l2<1000){toast("Enter at least 1,000 L");return;}cDraft.litres=l2;var sel=document.getElementById("csite");if(sel)cDraft.site=parseInt(sel.value,10)||0;var site=CUST_SITES[cDraft.site]||CUST_SITES[0];var prod=cDraft.prod;var rate=bulkRate(l2);var net=Math.round(l2*PRICE[prod]*(1-rate));askConfirm("Confirm your order","<b>"+fmt(l2)+" L "+PSHORT[prod]+"</b> to "+esc(site.name)+"<br>Estimated <b>"+gyd(net)+"</b> · "+(cDraft.when==="scheduled"?"scheduled":"ASAP")+(cDraft.recurring?" · repeats weekly":""),"Place order",function(){placeCustomerOrder(prod,l2,site);});}
   else if(act==="mark-paid"){var o4=orders.find(function(x){return x.id===el.dataset.id;});if(o4){o4.paid=true;logEvent("Payment recorded — "+o4.id+" ("+gyd(value(o4))+")");renderOwner();toast("Invoice "+o4.id+" marked paid");}}
-  else if(act==="pay-invoice"){var o5=orders.find(function(x){return x.id===el.dataset.id;});if(o5){o5.paid=true;logEvent("Payment received via MMG — "+o5.id+" ("+gyd(value(o5))+")");renderCustomer();toast("Payment sent — "+o5.id);}}
+  else if(act==="pay-invoice"){var o5=orders.find(function(x){return x.id===el.dataset.id;});if(o5){o5.paid=true;logEvent("Payment recorded (cash / card in person) — "+o5.id+" ("+gyd(value(o5))+")");renderCustomer();toast("Payment recorded — "+o5.id);}}
   else if(act==="auth-login"){var r=el.dataset.role;state.auth[r]=true;state.authMode[r]="login";if(r==="owner")renderOwner();else if(r==="driver")renderDriver();else renderCustomer();toast("Signed in");}
   else if(act==="auth-to-signup"){var rs=el.dataset.role;state.authMode[rs]="signup";state.su[rs]=1;if(rs==="driver")renderDriver();else renderCustomer();}
   else if(act==="auth-to-login"){var rl=el.dataset.role;state.authMode[rl]="login";if(rl==="driver")renderDriver();else renderCustomer();}
@@ -1834,7 +1834,7 @@ document.addEventListener("click",function(e){
   else if(act==="save-site"){var nm=(document.getElementById("as-name").value||"").trim();if(!nm){toast("Enter a site name");return;}var rg=document.getElementById("as-region").value;CUST_SITES.push({name:nm,region:rg});closeSheet();renderCustomer();toast("Site added — "+nm);}
   else if(act==="remove-site"){var si=parseInt(el.dataset.i,10);if(si>-1&&CUST_SITES[si]&&!CUST_SITES[si].primary){var rn=CUST_SITES[si].name;CUST_SITES.splice(si,1);if(cDraft.site>=CUST_SITES.length)cDraft.site=0;renderCustomer();toast("Site removed — "+rn);}}
   else if(act==="map-zoom"){var dir=el.dataset.dir;if(window.LMAP){if(dir==="in")LMAP.zoomIn();else if(dir==="out")LMAP.zoomOut();else if(window.LMAPBOUNDS)LMAP.fitBounds(window.LMAPBOUNDS,{padding:[30,30]});}}
-  else if(act==="pay-all"){var n=0;orders.forEach(function(o){if(o.customer===CUSTOMER_ME&&o.status==="delivered"&&!o.paid){o.paid=true;n++;}});if(n){logEvent(n+" invoice(s) paid via MMG by "+CUSTOMER_ME);renderCustomer();toast(n+" invoice(s) paid");}}
+  else if(act==="pay-all"){var n=0;orders.forEach(function(o){if(o.customer===CUSTOMER_ME&&o.status==="delivered"&&!o.paid){o.paid=true;n++;}});if(n){logEvent(n+" invoice(s) recorded paid (cash / card in person) for "+CUSTOMER_ME);renderCustomer();toast(n+" invoice(s) recorded paid");}}
 },false);
 
 document.addEventListener("input",function(e){if(e.target&&e.target.id==="litres"){var v=parseInt(e.target.value,10)||0;if(v)cDraft.litres=v;var rate=bulkRate(v),gross=v*PRICE[cDraft.prod],net=Math.round(gross*(1-rate));var qv=document.querySelector(".total .v");if(qv)qv.textContent=gyd(net);var sv=document.getElementById("savings");if(sv){if(rate>0){sv.style.display="";sv.innerHTML=ic("tag")+'Bulk −'+Math.round(rate*100)+'% · you save '+gyd(gross-net);}else{sv.style.display="none";}}}});
